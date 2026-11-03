@@ -33,13 +33,22 @@ echo "$TMUX_PANE"                                    # e.g. %0 — the reply cha
 tmux display -p -t "$TMUX_PANE" '#{session_name}'    # e.g. thunes
 ```
 
+**Ask before you launch, in one message, for every lane you're about to start:**
+
+- **Which model and effort the lane runs on.** The session default is not an answer: it may be a cheaper model the user switched to for themselves, and a lane that writes a migration needs a different model than one that checks a deploy. Name the default you'd pick and why (e.g. "Opus high for the code lane, Sonnet for the deploy check"), but let the user choose. Pass the answer as `--model <id> --effort <level>`.
+- **Which agent runs the lane's review rounds**, whenever the lane will review anything on its own: an sdd flow that goes on to implementation and wrap-up (`/auto-cr`, `/implement-cr`, the three `/review-cr` rounds), a codex / pi pass before its PR, a PR review it's dispatched to do. Codex, pi, zcode, a Claude subagent, or none: the lane can't ask the user, so the choice has to be in its brief. A default remembered from earlier work is a suggestion to put first, not a reason to skip the question.
+
+The user's answer holds for that lane only; ask again for the next one unless they said "always". If the user has already said both in the request ("派个小弟, 用 sonnet"), don't ask again; ask only for the part they left out.
+
 Launch under the same account and permission mode you run with. If you run with bypassed permissions, the worker must too, or it stalls on a prompt nobody is watching. Check your own config dir with `cat /proc/$PPID/environ | tr '\0' '\n' | grep CLAUDE_CONFIG_DIR`, and pass it on when it is set:
 
 ```sh
 tmux new-window -d -t <session> -n <job-name> -c <dir> \
-  "cd <dir> && exec claude --dangerously-skip-permissions"
+  "cd <dir> && exec claude --dangerously-skip-permissions --model <model-id> --effort <level>"
 tmux list-windows -t <session> -F '#{window_index} #{window_name} #{pane_id}'
 ```
+
+After the prompt appears, check the model shown in the lane's status line matches what the user picked.
 
 - `-d` keeps the user's focus where it is. `exec` makes the window close when claude exits instead of leaving a bare shell that looks busy.
 - Name the window after the job (`cr118-wrapup`, `fb-flaky`), so `list-windows` reads as a status board.
@@ -56,9 +65,10 @@ A lead's brief carries a few things a plain hand-off doesn't:
 - **Which questions come back to you.** Business semantics, anything that reverses a decision the user already made, a new config switch, touching production code where only a test fix was expected. List the ones you can foresee, quoting the code comment or ticket line that marks them as decided.
 - **Outward-facing actions are drafts.** Jira or PR comments, emails and status transitions are written into the report for you, never posted by the lane. The lane doesn't merge either: merging is yours (section 5) or the user's.
 - **The other lanes, by name and path**, as off limits.
+- **The reviewer the user chose** (section 2): which agent runs each review round, how many rounds, and the premises it must be briefed with. Write "no review" explicitly when that was the answer, so the lane doesn't pick one itself.
 - **The finish line**: the commands that must pass, the PR to open, and the status to knock back with (`QUESTION: 待合` when a PR is waiting to be merged).
 
-Dispatch them all, then tell the user in one table: window, pane, tree, job, and what will come back to them. Then stop. Don't poll; the lanes knock back through `tmux-reply`.
+Dispatch them all, then tell the user in one table: window, pane, tree, model, reviewer, job, and what will come back to them. Then stop. Don't poll; the lanes knock back through `tmux-reply`.
 
 ## 4. While they work: you are the user's interface
 

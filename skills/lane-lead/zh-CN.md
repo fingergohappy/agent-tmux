@@ -33,13 +33,22 @@ echo "$TMUX_PANE"                                    # 例如 %0, 也是回报�
 tmux display -p -t "$TMUX_PANE" '#{session_name}'    # 例如 thunes
 ```
 
+**启动之前先问, 把这次要起的所有车道放在一条消息里一起问:**
+
+- **车道用什么模型、什么思考等级。** 会话缺省不算答案: 那可能是用户给自己切的便宜模型, 而写迁移的车道和核部署的车道要的模型不一样。说出你会选的缺省和理由 (例如 "写代码的用 Opus high, 核部署的用 Sonnet"), 但由用户定。答案用 `--model <id> --effort <等级>` 传进去。
+- **车道自己的 review 由谁做**, 只要车道会自己审东西就要问: 一路推到实施与收尾的 sdd 流程 (`/auto-cr`、`/implement-cr`、三次 `/review-cr`), 开 PR 前的 codex / pi 一轮, 派它去做的 PR 审查。codex、pi、zcode、Claude 子代理, 还是不审: 车道没法问用户, 选择必须写在任务书里。以前记下的缺省只是排第一的建议, 不是跳过这个问题的理由。
+
+用户的答案只管这一条车道; 下一条再问, 除非用户说了 "以后都这样"。用户在请求里已经说了 (例如 "派个小弟, 用 sonnet") 就别再问, 只问他没说的那一半。
+
 用和你相同的账号与权限模式启动: 你是跳过权限确认跑的, worker 也要这样, 否则它会停在一个没人看的确认框上。看自己的配置目录 (`cat /proc/$PPID/environ | tr '\0' '\n' | grep CLAUDE_CONFIG_DIR`), 设了就带上:
 
 ```sh
 tmux new-window -d -t <session> -n <任务名> -c <目录> \
-  "cd <目录> && exec claude --dangerously-skip-permissions"
+  "cd <目录> && exec claude --dangerously-skip-permissions --model <模型 id> --effort <等级>"
 tmux list-windows -t <session> -F '#{window_index} #{window_name} #{pane_id}'
 ```
+
+提示符出来后, 核一眼车道状态栏显示的模型是不是用户选的那个。
 
 - `-d` 不抢用户的焦点; `exec` 让 claude 退出时 window 跟着关, 不会留一个看起来还在忙的空 shell。
 - window 按任务起名 (`cr118-wrapup`、`fb-flaky`), `list-windows` 一看就是看板。
@@ -56,9 +65,10 @@ tmux list-windows -t <session> -F '#{window_index} #{window_name} #{pane_id}'
 - **哪些问题要回来问**: 业务语义、推翻用户已定的决定、新增配置开关、本以为只修测试却要动生产代码。能预见的列出来, 并引用标明 "已定" 的那行注释或工单原文。
 - **对外动作只起草**: Jira / PR 评论、邮件、状态流转写进报告交给你, 车道不发。车道也不合并: 合并是你的事 (第 5 节) 或用户的事。
 - **其它车道**: 按名字和路径列出, 明确不许碰。
+- **用户选的 review** (第 2 节): 每一轮由哪个 agent 审、审几轮、给它的 brief 里必须写哪些前提。答案是 "不审" 时也明写, 免得车道自己挑一个。
 - **终点**: 要跑通的命令、要开的 PR、回报用什么状态 (PR 等合并时回 `QUESTION: 待合`)。
 
-全部派完, 用一张表告诉用户: window、pane、哪棵树、干什么、会带什么回来给他定。然后停下, 不轮询 —— 车道会用 `tmux-reply` 敲回来。
+全部派完, 用一张表告诉用户: window、pane、哪棵树、模型、review 由谁做、干什么、会带什么回来给他定。然后停下, 不轮询 —— 车道会用 `tmux-reply` 敲回来。
 
 ## 4. 车道在跑时, 你就是用户的界面
 
