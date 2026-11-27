@@ -1,7 +1,7 @@
 ---
 name: agent-crew
 description: |
-  在专用的 `agents` tmux session 里让外部 CLI agent（codex、pi、zcode……）干活，一个 window 一个——不管是把一件事交给其中一个、把一件事拆给几个、让两个各做一遍同一道题作对照，还是让几个从不同角度审同一份东西。当用户说「让 codex 去做这个」「让 codex 和 pi 一起做」「起个 agent 跑一下」「让 pi 也做一遍看看」「起几个 agent 分头审」「多角度并行 review」「一个车道一个模型」「开几个窗口跑」时触发。本 skill 管的是：怎么把 window 起得能看见对方在想什么、每个 window 的工具、模型和思考等级 (开头问一次)、活怎么拆才不打架、写代码的 agent 怎么隔离才不互相毁、结果怎么收怎么验、跑完怎么收摊（问一句再关，别让 window 越堆越多）。每个 window 的任务书怎么写、怎么送，是 `tmux-dispatch` 的事。
+  在专用的 `agents` tmux session 里让外部 CLI agent（codex、pi、zcode、agy……）干活，一个 window 一个——不管是把一件事交给其中一个、把一件事拆给几个、让两个各做一遍同一道题作对照，还是让几个从不同角度审同一份东西。当用户说「让 codex 去做这个」「让 codex 和 pi 一起做」「起个 agent 跑一下」「让 pi 也做一遍看看」「让 agy 也审一下」「起几个 agent 分头审」「多角度并行 review」「一个车道一个模型」「开几个窗口跑」时触发。本 skill 管的是：怎么把 window 起得能看见对方在想什么、每个 window 的工具、模型和思考等级 (开头问一次)、活怎么拆才不打架、写代码的 agent 怎么隔离才不互相毁、结果怎么收怎么验、跑完怎么收摊（问一句再关，别让 window 越堆越多）。每个 window 的任务书怎么写、怎么送，是 `tmux-dispatch` 的事。
 argument-hint: "[<要干的活>] [<交给谁: <工具>|<工具>:<模型>:<思考等级>>]"
 disable-model-invocation: false
 ---
@@ -81,11 +81,14 @@ tmux new-window -d -t agents -n <name> "cd <绝对路径> && exec $($S launch <p
 
 启动后 `capture-pane` 看一次底栏, 每个工具底栏长什么样见 `$S tools` 的 `footer:` 行。和选择对不上就
 关掉替补。有的工具不是靠启动参数选模型 (zcode 是用环境变量给它一份按选择改好的 provider 配置副本, 因为
-在窗口里切模型会改写它的全局默认) -- 这是适配文件的事, 也是只能通过 `launch` 启动的又一个理由。汇报时写明每个 window 的选择, 让人
+在窗口里切模型会改写它的全局默认; agy 没有单独的思考等级, 每个模型 id 都带着后缀, 比如
+`gemini-4-neon-high`, 所以 `agy:gemini-4-neon:high` 会拼回这一个 id, 而且每个 agy window 都带
+`--dangerously-skip-permissions` 启动, 并把自己的 cwd 作为只在本次会话有效的信任目录传进去, 否则新建的
+worktree 会先弹「是否信任此文件夹」, 把发过去的任务书吞掉) -- 这是适配文件的事, 也是只能通过 `launch` 启动的又一个理由。汇报时写明每个 window 的选择, 让人
 知道到底是谁审的、谁写的。
 
 **自动替补, 不问。** `assign` 剔掉的选择 (模型没了、不支持这个思考等级、工具不在), 或启动后因额度
-死掉的 window (几秒就结束且没有产出, 或 codex 显示 `weekly 0% left`), 换成阵容里下一个能用的; 一个都
+死掉的 window (几秒就结束且没有产出, 或 codex 显示 `weekly 0% left`、agy 底栏 `week … 0%`), 换成阵容里下一个能用的; 一个都
 不剩就用工具缺省。阵容的来源不改, 替补写进汇报: 哪个 window、哪个选择、为什么。下次启动会重新检查,
 额度恢复了就自动用回来。
 

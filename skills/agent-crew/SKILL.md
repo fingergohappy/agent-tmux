@@ -1,7 +1,7 @@
 ---
 name: agent-crew
 description: |
-  Put outside CLI agents (codex, pi, zcode, ...) to work in a dedicated `agents` tmux session, one window each — whether that is handing one of them a job, splitting a job across several, having two solve the same problem independently, or having several review one artifact from different angles. Use whenever the user says "让 codex 去做这个", "让 codex 和 pi 一起做", "起个 agent 跑一下", "让 pi 也做一遍看看", "起几个 agent 分头审", "多角度并行 review", "一个车道一个模型", "开几个窗口跑", "fan this out", "have codex do it", "run these in parallel". Covers launching the windows so their thinking stays visible (each window on a tool, model and effort chosen once up front), how work is split so the results compose, how writing agents are isolated so they don't destroy each other's work, and how the results are collected and checked, and how camp is broken afterwards (ask before closing, so windows don't pile up). Writing and delivering each window's brief is `tmux-dispatch`'s job.
+  Put outside CLI agents (codex, pi, zcode, agy, ...) to work in a dedicated `agents` tmux session, one window each — whether that is handing one of them a job, splitting a job across several, having two solve the same problem independently, or having several review one artifact from different angles. Use whenever the user says "让 codex 去做这个", "让 codex 和 pi 一起做", "起个 agent 跑一下", "让 pi 也做一遍看看", "让 agy 也审一下", "起几个 agent 分头审", "多角度并行 review", "一个车道一个模型", "开几个窗口跑", "fan this out", "have codex do it", "run these in parallel". Covers launching the windows so their thinking stays visible (each window on a tool, model and effort chosen once up front), how work is split so the results compose, how writing agents are isolated so they don't destroy each other's work, and how the results are collected and checked, and how camp is broken afterwards (ask before closing, so windows don't pile up). Writing and delivering each window's brief is `tmux-dispatch`'s job.
 argument-hint: "[<the work>] [<who: <tool>|<tool>:<model>:<effort>>]"
 disable-model-invocation: false
 ---
@@ -85,13 +85,17 @@ tmux new-window -d -t agents -n <name> "cd <absolute path> && exec $($S launch <
 After launching, `capture-pane` once and read the footer; what each tool shows there is the `footer:`
 line of `$S tools`. If it doesn't match the pick, kill it and substitute. Some tools pick the model through
 something other than a flag (zcode gets a per-pick copy of its provider config through an environment
-variable, because switching inside the window would overwrite its global default) — that is the adapter's
+variable, because switching inside the window would overwrite its global default; agy has no separate
+effort, every model id carries it as a suffix such as `gemini-4-neon-high`, so the pick
+`agy:gemini-4-neon:high` is joined back into that one id, and each agy window is started with
+`--dangerously-skip-permissions` and its own cwd as a session-only trusted workspace, or a fresh worktree
+opens on a "Do you trust this folder?" prompt that swallows the brief) — that is the adapter's
 business, which is one more reason to launch only through `launch`.
 Name each window's pick in your report, so it's clear what actually reviewed or wrote.
 
 **Substitute automatically, don't ask.** A pick that `assign` drops (model gone, effort not supported,
 tool missing), or a window that dies of quota after launch (it finishes within seconds with no output,
-or codex shows `weekly 0% left`), is replaced by the next usable pick in the lineup; when none is left,
+or codex shows `weekly 0% left`, agy's footer `week … 0%`), is replaced by the next usable pick in the lineup; when none is left,
 by the tool's default. Leave the lineup's source as it is and record the swap in the report: which
 window, which pick, why. The next launch checks again, so a recovered quota is used again.
 
