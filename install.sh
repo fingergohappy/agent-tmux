@@ -2,7 +2,7 @@
 # 将 agent-tmux 的 7 个 skill 软链接到本机已安装的 agent 全局 skills 目录:
 #   核心/协作 skill (tmux-dispatch, tmux-reply, remote-dispatch, remote-reply, agent-crew):
 #     安装到所有已检测到的 agent 目录 (~/.claude/skills, ~/.codex/skills,
-#     ~/.gemini/config/skills, ~/.pi/agent/skills)
+#     ~/.gemini/config/skills, ~/.pi/agent/skills, ~/.agents/skills)
 #   Lead 指挥 skill (lane-lead, ui-test-lead):
 #     默认安装到 ~/.claude/skills 与 ~/.gemini/config/skills; 传 --all 则全部目录都装
 #
@@ -70,6 +70,7 @@ TARGETS=(
   "$HOME/.codex|$HOME/.codex/skills|false"
   "$HOME/.gemini/config|$HOME/.gemini/config/skills|true"
   "$HOME/.pi/agent|$HOME/.pi/agent/skills|false"
+  "$HOME/.agents|$HOME/.agents/skills|false"
 )
 
 installed=0
@@ -86,6 +87,6 @@ for entry in "${TARGETS[@]}"; do
 done
 
 if (( installed == 0 )); then
-  echo "未检测到任何已安装的 agent 目录 (~/.claude, ~/.codex, ~/.gemini/config, ~/.pi/agent)." >&2
+  echo "未检测到任何已安装的 agent 目录 (~/.claude, ~/.codex, ~/.gemini/config, ~/.pi/agent, ~/.agents)." >&2
   exit 1
 fi

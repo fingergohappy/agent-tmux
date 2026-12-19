@@ -44,7 +44,7 @@
 ./install.sh --dry-run  # 预览软链接变更
 ```
 
-自动检测的全局目录：`~/.claude/skills`、`~/.codex/skills`、`~/.gemini/config/skills`、`~/.pi/agent/skills`。
+自动检测的全局目录：`~/.claude/skills`、`~/.codex/skills`、`~/.gemini/config/skills`、`~/.pi/agent/skills`、`~/.agents/skills`。
 
 ## 目录
 
