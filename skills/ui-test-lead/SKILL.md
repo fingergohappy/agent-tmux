@@ -1,7 +1,7 @@
 ---
 name: ui-test-lead
 description: |
-  Lead manual UI testing that a tester agent (dsh, Claude Code, codex, ... in another tmux pane, on this machine or another one over ssh) carries out in a real browser against a test environment: every brief carries the user's standing test rules (browser only and never the database, reach pages by clicking not by URL, a finish point for every item so the tester never waits on its own, don't burn shared accounts' login codes, press only authorised buttons, copy errors verbatim instead of retrying), then each report is verified against the database before the next item goes out, and every defect found is traced, checked against its ticket and put to the user on the spot. Use whenever the user says "继续测试", "派测试", "让它测一下 XX", "测下一批", "测试进度到哪了", "按上线范围测", "let the tester check X", "next test batch", "how far is testing". Delivery itself is tmux-dispatch (same machine) or a pointer pasted over ssh (another machine).
+  Lead manual UI testing that a tester agent (dsh, Claude Code, codex, ... in another tmux pane, on this machine or another one over ssh) carries out in a real browser against a test environment: every brief carries the user's standing test rules (browser only and never the database, reach pages by clicking not by URL, a finish point for every item so the tester never waits on its own, don't burn shared accounts' login codes, press only authorised buttons, copy errors verbatim instead of retrying), then each report is verified against the database before the next item goes out, and every defect found is traced, checked against its ticket and put to the user on the spot. Use whenever the user says "继续测试", "派测试", "让它测一下 XX", "测下一批", "测试进度到哪了", "按上线范围测", "let the tester check X", "next test batch", "how far is testing". Delivery itself is tmux-dispatch (same machine) or remote-dispatch / remote-reply (another machine over ssh).
 argument-hint: "[<what to test>]"
 disable-model-invocation: false
 ---
@@ -54,9 +54,7 @@ The tester starts from nothing and cannot see this conversation. Put this block,
 ## 3. Delivering
 
 - Tester on this machine (or testing via `agent-browser` remote HTTP RPC to a macOS browser host): the `tmux-dispatch` skill — lead and tester can both run on `ffl` without cross-machine SSH pointers.
-- Tester on another machine: keep the channel document on **this** machine, so there is one copy. Paste a one-line pointer into the tester's pane over ssh:
-  `printf '%s' "<pointer>" | ssh <host> 'tmux load-buffer -b td - && tmux paste-buffer -p -d -b td -t <pane> && sleep 1 && tmux send-keys -t <pane> Enter'`.
-  The pointer says where the document is (`ssh <this-host> cat <path>`) and that the report is appended there over ssh, then announced by running this machine's `tmux-reply` script over ssh: `ssh <this-host> "bash <path>/tmux-reply/scripts/reply.sh <your pane> <doc> 'DONE: …'"`. Give the remote tester a small skill that says exactly this, so it does not have to be repeated in every pointer. Take the pane id from `ssh <host> tmux list-panes -a`, not from memory.
+- Tester on another machine: keep the channel document on **this** machine, so there is one copy. Use the `remote-dispatch` skill (`remote-dispatch.sh --reply-host <return_host> <host> <pane> <doc>`) to send the pointer over SSH, and have the remote tester report back with the `remote-reply` skill (`remote-reply.sh`). Take the pane id from `ssh <host> tmux list-panes -a`, not from memory.
 - Before pasting, `capture-pane` the tester once: if a menu is open ("Enter to select"), your Enter would pick an option.
 
 ## 3b. Pages first, back end second

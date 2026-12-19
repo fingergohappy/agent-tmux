@@ -25,6 +25,8 @@
 |---|---|---|
 | `tmux-dispatch` | 写任务书到 `docs/tmux-channel/` 并把绝对路径与回报窗格 stamp 派发给目标 pane | `scripts/dispatch.sh` |
 | `tmux-reply` | 在同一通道文档末尾追加 `## Report` 并向派发 pane 发送一行状态回报 | `scripts/reply.sh` |
+| `remote-dispatch` | 跨 SSH 把任务派给另一台机器的 tmux pane（文档只在本机留一份，只投递指针与回连 stamp） | `scripts/remote-dispatch.sh` |
+| `remote-reply` | 跨 SSH 读取并向派单主机文档末尾追加 `## Report`，再敲回对方 pane 一行状态 | `scripts/remote-reply.sh` |
 | `agent-crew` | 在独立的 `agents` tmux session 里启动外部 CLI 工具（codex / pi / agy / zcode）并行执行或评审，按需管理模型与收摊 | `scripts/crew-models.py` + `scripts/tools/{agy,codex,pi,zcode}.py` |
 
 ### Lead 指挥角色（默认装到主力对话 Agent）
@@ -37,8 +39,8 @@
 ## 安装
 
 ```bash
-./install.sh            # 默认: 核心 3 个装到所有已检测工具; lead 2 个装到 Claude 与 agy
-./install.sh --all      # 所有已检测工具都装齐全部 5 个 skill
+./install.sh            # 默认: 核心 5 个装到所有已检测工具; lead 2 个装到 Claude 与 agy
+./install.sh --all      # 所有已检测工具都装齐全部 7 个 skill
 ./install.sh --dry-run  # 预览软链接变更
 ```
 
@@ -52,6 +54,8 @@ agent-tmux/
 └── skills/
     ├── tmux-dispatch/     SKILL.md, zh-CN.md, scripts/dispatch.sh
     ├── tmux-reply/        SKILL.md, zh-CN.md, scripts/reply.sh
+    ├── remote-dispatch/   SKILL.md, zh-CN.md, scripts/remote-dispatch.sh
+    ├── remote-reply/      SKILL.md, zh-CN.md, scripts/remote-reply.sh
     ├── agent-crew/        SKILL.md, zh-CN.md, scripts/crew-models.py, scripts/tools/*.py
     ├── lane-lead/         SKILL.md, zh-CN.md
     └── ui-test-lead/      SKILL.md
@@ -60,5 +64,6 @@ agent-tmux/
 ## 依赖
 
 - `tmux`
+- `ssh`（用于跨机 `remote-dispatch` / `remote-reply`）
 - `python3`（仅标准库，供 `crew-models.py` 使用）
 - 各窗格内运行的 AI CLI 工具（`claude` / `codex` / `pi` / `agy` / `zcode` 等）

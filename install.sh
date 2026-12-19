@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# 将 agent-tmux 的 5 个 skill 软链接到本机已安装的 agent 全局 skills 目录:
-#   核心/协作 skill (tmux-dispatch, tmux-reply, agent-crew):
+# 将 agent-tmux 的 7 个 skill 软链接到本机已安装的 agent 全局 skills 目录:
+#   核心/协作 skill (tmux-dispatch, tmux-reply, remote-dispatch, remote-reply, agent-crew):
 #     安装到所有已检测到的 agent 目录 (~/.claude/skills, ~/.codex/skills,
 #     ~/.gemini/config/skills, ~/.pi/agent/skills)
 #   Lead 指挥 skill (lane-lead, ui-test-lead):
 #     默认安装到 ~/.claude/skills 与 ~/.gemini/config/skills; 传 --all 则全部目录都装
 #
 # 选项:
-#   --all        所有已检测到的 agent 目录都安装全部 5 个 skill
+#   --all        所有已检测到的 agent 目录都安装全部 7 个 skill
 #   --dry-run    只打印将要执行的操作, 不修改文件
 #   -h, --help   显示帮助
 #
@@ -16,7 +16,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CORE_SKILLS=(tmux-dispatch tmux-reply agent-crew)
+CORE_SKILLS=(tmux-dispatch tmux-reply remote-dispatch remote-reply agent-crew)
 LEAD_SKILLS=(lane-lead ui-test-lead)
 
 INSTALL_ALL=false
@@ -59,7 +59,7 @@ link_skills() {
       echo "Error: 拒绝覆盖非软链接的真实目录/文件: $dst" >&2
       exit 1
     fi
-    ln -sfnT "$src" "$dst"
+    ln -sfn "$src" "$dst"
   done
   echo "已链接: $target_dir/{${skills[*]// /,}}"
 }
