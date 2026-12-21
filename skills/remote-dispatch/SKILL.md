@@ -1,7 +1,7 @@
 ---
 name: remote-dispatch
 description: |
-  Dispatch a task over SSH to an agent (dsh, Claude Code, Codex, ...) running in a tmux pane on another machine, keeping a single copy of the channel document on this machine under docs/tmux-channel/ and sending only a pointer stamped with your return SSH alias and pane id. Use whenever the user wants work handed off to a pane on another host — "派给 mbp 上的 %213", "让 mini 那边跑一下", "跨机派单", "通过 ssh dispatch", "dispatch over ssh", "send task to remote host/pane". Delivery is fire-and-forget: it returns the moment the pointer lands and never waits or polls; the receiving agent reads the document over SSH, appends its report back over SSH, and knocks back through its remote-reply skill with a one-line DONE: / BLOCKED: / QUESTION: status.
+  Dispatch a task over SSH to an agent (Claude Code, Codex, ...) running in a tmux pane on another machine, keeping a single copy of the channel document on this machine under docs/tmux-channel/ and sending only a pointer stamped with your return SSH alias and pane id. Use whenever the user wants work handed off to a pane on another host — "派给远端主机上的 %213", "让另一台机器跑一下", "跨机派单", "通过 ssh dispatch", "dispatch over ssh", "send task to remote host/pane". Delivery is fire-and-forget: it returns the moment the pointer lands and never waits or polls; the receiving agent reads the document over SSH, appends its report back over SSH, and knocks back through its remote-reply skill with a one-line DONE: / BLOCKED: / QUESTION: status.
 argument-hint: "[--reply-host <return_host>] <remote_host> <pane_id> [<task>]"
 ---
 
@@ -21,9 +21,9 @@ Two rules shape everything below.
 
 You need all three before running the script:
 
-1. **Remote host (`<remote_host>`)**: the SSH alias you use to reach the worker machine (e.g. `mbp`, `mini`, `ffl`).
+1. **Remote host (`<remote_host>`)**: the SSH alias you use to reach the worker machine (e.g. `devbox`, `worker`, `mac`).
 2. **Remote pane id (`<remote_pane_id>`)**: always check live with `ssh <remote_host> 'tmux list-panes -a -F "#{pane_id}  #{session_name}:#{window_name}  #{pane_current_command}  #{pane_current_path}"'` — never trust a pane id from memory. Bare digits (`213`) mean `%213`. If the target pane is ambiguous, ask the user in plain prose rather than guessing.
-3. **Return SSH alias (`--reply-host <return_host>`)**: the SSH alias the **remote** machine uses to SSH back to *this* machine (for example, `ffl` or `fedora` when dispatching from Fedora to `mbp`, or `mini` when dispatching from Mac mini). Do not assume `hostname -s` matches that alias. You can also export `REMOTE_DISPATCH_REPLY_HOST` in your environment. By default the script verifies that `<remote_host>` can `ssh -o BatchMode=yes <return_host> true` before pasting anything; pass `--no-check-return` only if you intentionally skip that check.
+3. **Return SSH alias (`--reply-host <return_host>`)**: the SSH alias the **remote** machine uses to SSH back to *this* machine (for example, `devbox` when dispatching from your workstation to a remote worker). Do not assume `hostname -s` matches that alias. You can also export `REMOTE_DISPATCH_REPLY_HOST` in your environment. By default the script verifies that `<remote_host>` can `ssh -o BatchMode=yes <return_host> true` before pasting anything; pass `--no-check-return` only if you intentionally skip that check.
 
 ## Pre-flight check on the remote pane
 

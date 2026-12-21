@@ -1,7 +1,7 @@
 ---
 name: remote-reply
 description: |
-  Report back over SSH to a dispatcher running in a tmux pane on another machine: read the channel document on the dispatcher's host, append a "## Report" section to that remote document over SSH, then knock on the dispatcher's pane with a one-line DONE: / BLOCKED: / QUESTION: status via remote-reply.sh. Use proactively — without being asked again — whenever a task arrived with a stamp like "[dispatched from <host> tmux pane %NN ...]" or "Task document: <host>:<path>" and you finish, hit a blocker, or need a decision; also when the user says "回报给 ffl", "通知远程 pane", "reply over ssh". This is the return half of remote-dispatch: the dispatcher never polls you, so staying silent looks like never having started.
+  Report back over SSH to a dispatcher running in a tmux pane on another machine: read the channel document on the dispatcher's host, append a "## Report" section to that remote document over SSH, then knock on the dispatcher's pane with a one-line DONE: / BLOCKED: / QUESTION: status via remote-reply.sh. Use proactively — without being asked again — whenever a task arrived with a stamp like "[dispatched from <host> tmux pane %NN ...]" or "Task document: <host>:<path>" and you finish, hit a blocker, or need a decision; also when the user says "回报给远端主机", "通知远程 pane", "reply over ssh". This is the return half of remote-dispatch: the dispatcher never polls you, so staying silent looks like never having started.
 argument-hint: "[<dispatcher_host>] [<pane_id>] [<doc_path>] [DONE:|BLOCKED:|QUESTION: <one line>]"
 ---
 
@@ -18,9 +18,9 @@ Why this matters: the dispatcher does not poll you. An unwritten report — or a
 All three are in the message that started this task:
 
 ```
-Task document: ffl:/home/finger/proj/docs/tmux-channel/20261219-1930-ui-tests.md
+Task document: devbox:/home/me/proj/docs/tmux-channel/20261219-1930-ui-tests.md
 
-[dispatched from ffl tmux pane %98. That document lives on ffl, not on this machine -- ...]
+[dispatched from devbox tmux pane %98. That document lives on devbox, not on this machine -- ...]
 ```
 
 Use the `<dispatcher_host>`, `<pane_id>`, and absolute `<doc_path>` verbatim. Never create a local copy of that document on this machine.

@@ -67,3 +67,7 @@ agent-tmux/
 - `ssh`（用于跨机 `remote-dispatch` / `remote-reply`）
 - `python3`（仅标准库，供 `crew-models.py` 使用）
 - 各窗格内运行的 AI CLI 工具（`claude` / `codex` / `pi` / `agy` / `zcode` 等）
+
+## 社区认可与致谢
+
+本项目认可并支持 [LINUX DO](https://linux.do/) 社区的开源分享精神，感谢社区为开发者提供的技术交流与展示平台。

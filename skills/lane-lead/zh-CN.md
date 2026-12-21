@@ -30,7 +30,7 @@ disable-model-invocation: false
 
 ```sh
 echo "$TMUX_PANE"                                    # 例如 %0, 也是回报通道
-tmux display -p -t "$TMUX_PANE" '#{session_name}'    # 例如 thunes
+tmux display -p -t "$TMUX_PANE" '#{session_name}'    # 例如 dev
 ```
 
 **启动之前先问, 把这次要起的所有车道放在一条消息里一起问:**

@@ -80,7 +80,7 @@ HEADLINE="${POSITIONAL[3]:-}"
 
 if [[ -z "$REPLY_HOST" ]]; then
   echo "Error: --reply-host <ssh_host> (or REMOTE_DISPATCH_REPLY_HOST) is required." >&2
-  echo "hostname -s often differs from the SSH alias the remote host uses to connect back (e.g. ffl, mini, mbp)." >&2
+  echo "hostname -s often differs from the SSH alias the remote host uses to connect back (e.g. devbox, worker, mac)." >&2
   exit 1
 fi
 

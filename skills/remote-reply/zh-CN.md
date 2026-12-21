@@ -1,9 +1,9 @@
 ---
 name: remote-reply
 description: |
-  通过 SSH 向另一台机器上派单的 tmux pane 回报：先通过 SSH 读取对方机器上的频道文档，做完后通过 SSH 在文档末尾追加 `## Report`，再调用 `remote-reply.sh` 把一行 `DONE:` / `BLOCKED:` / `QUESTION:` 状态敲回派单窗格。只要收到的任务带着 `[dispatched from <host> tmux pane %NN ...]` 或 `Task document: <host>:<path>`，在完成 / 卡住 / 需要决定时都要主动使用，不用等人提醒；用户说「回报给 ffl」「通知远程 pane」「reply over ssh」时也使用。这是 `remote-dispatch` 的另一半：派单方不会轮询你，不回报就等于没动静。
+  通过 SSH 向另一台机器上派单的 tmux pane 回报：先通过 SSH 读取对方机器上的频道文档，做完后通过 SSH 在文档末尾追加 `## Report`，再调用 `remote-reply.sh` 把一行 `DONE:` / `BLOCKED:` / `QUESTION:` 状态敲回派单窗格。只要收到的任务带着 `[dispatched from <host> tmux pane %NN ...]` 或 `Task document: <host>:<path>`，在完成 / 卡住 / 需要决定时都要主动使用，不用等人提醒；用户说「回报给远端主机」「通知远程 pane」「reply over ssh」时也使用。这是 `remote-dispatch` 的另一半：派单方不会轮询你，不回报就等于没动静。
 when_to_use: |
-  收到的任务来自另一台机器的 tmux pane（带着 `Task document: <host>:<path>` 或 `[dispatched from <host> tmux pane %NN ...]`），或者用户说「回报给 ffl」「通知远程 pane」「ssh 回报」时触发。同机回报请用 `tmux-reply`。
+  收到的任务来自另一台机器的 tmux pane（带着 `Task document: <host>:<path>` 或 `[dispatched from <host> tmux pane %NN ...]`），或者用户说「回报给远端主机」「通知远程 pane」「ssh 回报」时触发。同机回报请用 `tmux-reply`。
 argument-hint: "[<dispatcher_host>] [<pane_id>] [<doc_path>] [DONE:|BLOCKED:|QUESTION: <一行状态>]"
 disable-model-invocation: false
 ---
@@ -21,9 +21,9 @@ disable-model-invocation: false
 三样信息都在派单消息里：
 
 ```
-Task document: ffl:/home/finger/proj/docs/tmux-channel/20261219-1930-ui-tests.md
+Task document: devbox:/home/me/proj/docs/tmux-channel/20261219-1930-ui-tests.md
 
-[dispatched from ffl tmux pane %98. That document lives on ffl, not on this machine -- ...]
+[dispatched from devbox tmux pane %98. That document lives on devbox, not on this machine -- ...]
 ```
 
 `<dispatcher_host>`、`<pane_id>` 和 `<doc_path>` 全部原样使用，不要在本机建同名文档代替。

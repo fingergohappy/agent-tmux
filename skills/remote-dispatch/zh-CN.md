@@ -1,9 +1,9 @@
 ---
 name: remote-dispatch
 description: |
-  通过 SSH 把任务派给另一台机器上某个 tmux pane 里的 agent（dsh、Claude Code、Codex 等）：频道文档只在本机 `docs/tmux-channel/` 留一份，跨 SSH 只投递指针（`<reply_host>:<绝对路径>`）以及回报用的 SSH 别名与 pane id。当用户说「派给 mbp 上的 %213」「让 mini 那边跑一下」「跨机派单」「通过 ssh dispatch」「dispatch over ssh」时触发。投完即走、不轮询；对方通过 SSH 读文档、追加 `## Report`，再用 `remote-reply` 敲回一行 `DONE:` / `BLOCKED:` / `QUESTION:` 状态。
+  通过 SSH 把任务派给另一台机器上某个 tmux pane 里的 agent（Claude Code、Codex 等）：频道文档只在本机 `docs/tmux-channel/` 留一份，跨 SSH 只投递指针（`<reply_host>:<绝对路径>`）以及回报用的 SSH 别名与 pane id。当用户说「派给远端主机上的 %213」「让另一台机器跑一下」「跨机派单」「通过 ssh dispatch」「dispatch over ssh」时触发。投完即走、不轮询；对方通过 SSH 读文档、追加 `## Report`，再用 `remote-reply` 敲回一行 `DONE:` / `BLOCKED:` / `QUESTION:` 状态。
 when_to_use: |
-  当用户说「派给 mbp 上的 %213」「让另一台机器的 pane 去做」「跨机派单」「ssh 派给某台机器」「dispatch over ssh」时触发。同机派单请用 `tmux-dispatch`。
+  当用户说「派给远端主机上的 %213」「让另一台机器的 pane 去做」「跨机派单」「ssh 派给某台机器」「dispatch over ssh」时触发。同机派单请用 `tmux-dispatch`。
 argument-hint: "[--reply-host <回连别名>] <remote_host> <pane_id> [<任务>]"
 disable-model-invocation: false
 ---
@@ -24,9 +24,9 @@ disable-model-invocation: false
 
 动手前先确定三件事：
 
-1. **远端主机（`<remote_host>`）**：你 SSH 到对方机器用的别名（如 `mbp`、`mini`、`ffl`）。
+1. **远端主机（`<remote_host>`）**：你 SSH 到对方机器用的别名（如 `devbox`、`worker`、`mac`）。
 2. **远端 pane id（`<remote_pane_id>`）**：一律现查 `ssh <remote_host> 'tmux list-panes -a -F "#{pane_id}  #{session_name}:#{window_name}  #{pane_current_command}  #{pane_current_path}"'`，不要靠记忆。纯数字（如 `213`）视为 `%213`；不确定就用纯文本问用户，不要猜。
-3. **回连别名（`--reply-host <return_host>`）**：**远端**机器 SSH 回**本机**时用的 SSH 别名（例如从 Fedora 派给 `mbp` 时用 `ffl` 或 `fedora`，从 Mac mini 派单时用 `mini`）。不要假设 `hostname -s` 等于对方 `~/.ssh/config` 里的别名。也可以提前设置环境变量 `REMOTE_DISPATCH_REPLY_HOST`。脚本默认会先校验远端能否 `ssh -o BatchMode=yes <return_host> true`，只有在明确想跳过时才传 `--no-check-return`。
+3. **回连别名（`--reply-host <return_host>`）**：**远端**机器 SSH 回**本机**时用的 SSH 别名（例如从工作站派给远端主机时，填写远端连回本机用的 SSH 别名如 `devbox`）。不要假设 `hostname -s` 等于对方 `~/.ssh/config` 里的别名。也可以提前设置环境变量 `REMOTE_DISPATCH_REPLY_HOST`。脚本默认会先校验远端能否 `ssh -o BatchMode=yes <return_host> true`，只有在明确想跳过时才传 `--no-check-return`。
 
 ## 投递前检查屏幕
 

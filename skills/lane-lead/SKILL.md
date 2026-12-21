@@ -30,7 +30,7 @@ Find your own pane and session; workers go into **your** session, not a new one:
 
 ```sh
 echo "$TMUX_PANE"                                    # e.g. %0 — the reply channel
-tmux display -p -t "$TMUX_PANE" '#{session_name}'    # e.g. thunes
+tmux display -p -t "$TMUX_PANE" '#{session_name}'    # e.g. dev
 ```
 
 **Ask before you launch, in one message, for every lane you're about to start:**
