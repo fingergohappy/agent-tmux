@@ -1,7 +1,7 @@
 ---
 name: lane-lead
 description: |
-  Act as the lead: you talk with the user, and the actual work goes to Claude Code workers you start as new windows in your own tmux session, one window per job. Covers taking stock before handing anything off (also after a crash or reboot cut running lanes short), launching each worker so it runs unattended under the same account and permissions as you, writing and dispatching its brief, keeping business decisions with the user and outward-facing actions with you, relaying reports after checking them, and, when a lane's PR passes every check with nothing left for the user, merging it and closing the lane without asking. Use whenever the user says "开个 window 去修", "启动个 claude 去做", "你派出去", "在这个 session 里开窗口处理", "你负责和我沟通, 活派给 claude", "帮我看下派出去的做完没有", "电脑关机了, 看下车道到哪了", "spin up a claude for this", "hand this to a new window". For codex / pi in the separate `agents` session use `agent-crew`; for the brief itself and its delivery use `tmux-dispatch`.
+  Act as lead: talk with the user while Claude Code workers do the work, one tmux window per job. Use for "开个 window 去修", "启动个 claude 去做", "你派出去", "看下派出去的做完没有", "看下车道到哪了", "spin up a claude for this".
 argument-hint: "[<the work>]"
 disable-model-invocation: false
 ---

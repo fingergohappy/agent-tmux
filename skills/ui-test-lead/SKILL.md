@@ -1,7 +1,7 @@
 ---
 name: ui-test-lead
 description: |
-  Lead manual UI testing that a tester agent (Claude Code, codex, ... in another tmux pane, on this machine or another one over ssh) carries out in a real browser against a test environment: every brief carries the user's standing test rules (browser only and never the database, reach pages by clicking not by URL, a finish point for every item so the tester never waits on its own, don't burn shared accounts' login codes, press only authorised buttons, copy errors verbatim instead of retrying), then each report is verified against the database before the next item goes out, and every defect found is traced, checked against its ticket and put to the user on the spot. Use whenever the user says "继续测试", "派测试", "让它测一下 XX", "测下一批", "测试进度到哪了", "按上线范围测", "let the tester check X", "next test batch", "how far is testing". Delivery itself is tmux-dispatch (same machine) or remote-dispatch / remote-reply (another machine over ssh).
+  Lead manual UI testing done by a tester agent in a real browser: write the briefs, verify each report against the database, trace every defect. Use for "继续测试", "派测试", "让它测一下 XX", "测下一批", "测试进度到哪了", "按上线范围测".
 argument-hint: "[<what to test>]"
 disable-model-invocation: false
 ---
@@ -36,7 +36,7 @@ The tester starts from nothing and cannot see this conversation. Put this block,
 5. **Press only authorised buttons.** Anything that moves money or changes configuration (confirm a payment, dispose of a case, archive, toggle, save settings) only when the item explicitly asks, and only that one press. The admin console is look-only unless an item grants a step. "Open the review page and leave" means do not submit.
 6. **On an error, copy it; do not retry.** On a refusal, error or warning, stop at that step, copy the text verbatim (every language shown), screenshot it, report. Do not change the amount, recipient or any input and try again — the dispatcher needs the first outcome. Items that say "expected to be refused, note it and continue" are the exception. If the browser itself crashes, restart it, resume from that step, and say so in the report.
 7. **Use only what the page tells you.** Every value you type (a reference, an evidence id, an order number, an account) must be something the customer or operator could know from the screens, an email they received, or a document they hold. If a step needs a value that is only in the database, or that only the brief gave you, stop and report it as a finding ("the form wants X, nothing on screen shows X") instead of typing it.
-8. **Report.** For every item: what you saw / the page's text verbatim / screenshot paths (absolute, on your machine, file names carrying the item id) / what differs from the expectation ("none" if nothing). The status line starts with `DONE:`, `BLOCKED:` or `QUESTION:`. Never write passwords, login codes or 2FA codes into the report. Use `tmux-reply` (same machine) or `remote-reply` (if dispatched over SSH) to append `## Report` to the channel document and knock back.
+8. **Report.** For every item: what you saw / the page's text verbatim / screenshot paths (absolute, on your machine, file names carrying the item id) / what differs from the expectation ("none" if nothing). The status line starts with `DONE:`, `BLOCKED:` or `QUESTION:`. Never write passwords, login codes or 2FA codes into the report. Use the `tmux-reply` skill (it also covers dispatches over SSH) to append `## Report` to the channel document and knock back.
 9. **Browser (`agent-browser`) & screenshots.** Use `agent-browser` (`open` / `new-tab`, `snapshot`, `find`, `click`, `fill`, `screenshot`, `console`, `network`) in your own session/tab (`TMUX_PANE` or `--session`). Never run `agent-browser stop`, and if manual login/CAPTCHA/2FA is needed, run `agent-browser focus` and report `BLOCKED:`. Include absolute screenshot paths (or use the project's screenshot-sharing tool if configured) when reporting to the user.
 ```
 
@@ -54,7 +54,7 @@ The tester starts from nothing and cannot see this conversation. Put this block,
 ## 3. Delivering
 
 - Tester on this machine (or testing via a remote browser host over HTTP RPC): the `tmux-dispatch` skill — lead and tester can both run on the same host without cross-machine SSH pointers.
-- Tester on another machine: keep the channel document on **this** machine, so there is one copy. Use the `remote-dispatch` skill (`remote-dispatch.sh --reply-host <return_host> <host> <pane> <doc>`) to send the pointer over SSH, and have the remote tester use the `remote-reply` skill (`remote-reply.sh`) to append `## Report` and knock back — no ad-hoc per-host reply skill needed. Take the pane id from `ssh <host> tmux list-panes -a`, not from memory.
+- Tester on another machine: also `tmux-dispatch`, following its `references/remote.md`. The channel document stays on **this** machine, and the tester replies with its own `tmux-reply`.
 - Before pasting, `capture-pane` the tester once: if a menu is open ("Enter to select"), your Enter would pick an option.
 
 ## 3b. Pages first, back end second

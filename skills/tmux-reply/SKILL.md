@@ -1,23 +1,21 @@
 ---
 name: tmux-reply
 description: |
-  Report back to the tmux pane that dispatched a task to you by appending a "## Report" section to the channel document the task arrived in, then sending that pane a one-line status — DONE: / BLOCKED: / QUESTION: — together with the document's path. Use this proactively — without being asked again — whenever the task you are working on arrived from another pane (the message pointed at a document and carried a stamp like "[dispatched from tmux pane %5 ...]") and you have now finished it, hit a blocker, or need a decision only the dispatcher can make. Also use it when the user says "通知 5"、"告诉 dispatch 我的那个 pane"、"回报一下进展"、"跟 %3 说我做完了", "reply to the pane that sent this", "tell the other agent I'm done". This is the return half of tmux-dispatch: the dispatcher never polls you, so an unwritten report means nobody knows the work happened.
-argument-hint: "[<pane_id>] [<doc_path>] [DONE:|BLOCKED:|QUESTION: <one line>]"
+  Report back to the pane that dispatched your task. Use unasked when a task stamped "[dispatched from ... tmux pane %5 ...]" (here, or "Task document: <host>:<path>" over SSH) is done, blocked or needs a decision; also for "通知 5", "回报进展", "回报给远端主机".
+argument-hint: "[<host>] [<pane_id>] [<doc_path>] [DONE:|BLOCKED:|QUESTION: <one line>]"
 ---
 
 # tmux-reply
 
-Write your report into the channel document the task came in, then knock on the pane that dispatched it with the one-line status.
+Write the report into the channel document the task came in, then knock on the dispatcher's pane with a one-line status. The dispatcher isn't watching you: finishing quietly looks the same as never having started.
 
-Why this needs saying at all: the dispatcher deliberately does not watch you. It handed off the task and moved on, so there is no progress bar, no polling, no timeout — the *only* thing that closes the loop is this message. Finishing the work and staying quiet looks identical to never having started.
+Two things go through tmux, the status line and the document path. The evidence goes in the document. Never paste the report into the pane, and never let the document hold only the status line.
 
-**The status travels, the evidence stays.** Exactly two things go through tmux: one line beginning `DONE:`, `BLOCKED:` or `QUESTION:`, and the document's path. That split is deliberate on both sides. The status is the only part the dispatcher must act on — close the task, unblock you, answer you — and making it open a file to learn which of the three happened would put a disk read between it and its next move. Everything the status is *based on* — diffs, commands, actual output, what you skipped — goes in the document, because the dispatcher has to check your result against the brief, and in the document the two sit one under the other and stay readable a week later, whereas a pasted report is gone the moment that agent compacts its context.
+**Stamp names a host, or the path is `<host>:<path>`?** The document is on another machine: follow `references/remote.md` instead of the "Append" and "Send" sections below. This also covers stamps that tell you to use the `remote-reply` skill, which is now part of this one.
 
-So: never paste the report into the pane, and never reduce the document to the status line. Each one is unreadable in the other's place.
+## Where to write and where to knock
 
-## Find the document and the dispatcher's pane id
-
-Both are in the message that started this work:
+Both are in the message that started the work:
 
 ```
 Task document: /Users/me/proj/docs/tmux-channel/20260426-1930-fix-verify-token.md
@@ -25,13 +23,13 @@ Task document: /Users/me/proj/docs/tmux-channel/20260426-1930-fix-verify-token.m
 [dispatched from tmux pane %5. That document is the task -- read it; ...]
 ```
 
-That path is where you write, and `%5` is where you knock. Use the absolute path from the message verbatim — never the same relative path resolved in your own cwd, which in another checkout of the same repo is a different file, and your report would land where nobody is looking.
+Use that absolute path verbatim, not the same relative path in your own checkout.
 
-If the task carried no stamp, it wasn't dispatched and there is nobody expecting a report; just answer the user normally. If you're sure a report is wanted but can't find the pane id, ask in plain prose — don't list panes and don't send to a pane you inferred, since a report landing in a stranger's session is worse than a report that arrives late.
+No stamp means nobody is waiting for a report: answer your user normally. If a report is clearly wanted but the pane id is missing, ask in plain prose; don't send to a pane you inferred.
 
-## Append the report
+## Append
 
-Add a new section at the **end** of the document, leaving everything above it untouched — the channel is append-only, and the brief you were given is the thing your result will be checked against:
+Add a section at the **end**, and leave everything above it untouched:
 
 ```markdown
 ## Report — %7 → %5 — 2026-04-26 20:05
@@ -43,47 +41,25 @@ DONE: 修好了 verifyToken 的毫秒/秒比较问题。
 未处理：refreshToken 里有同样的秒/毫秒混用（auth.ts:71），按你的要求没动。
 ```
 
-Keep the heading in English and starting with `Report` — `reply.sh` checks that the document's last section is one, and refuses to knock otherwise. That check is the point: it catches the expensive failure of announcing work that was never written down.
+The heading starts with `Report`, in English; the script refuses to knock otherwise. In the body:
 
-What the body owes the dispatcher, which is another agent reading this cold:
+- **First line is the status**, the same one you pass to the script.
+- **Absolute paths** for every file you touched.
+- **Evidence**: the command you ran and what it actually printed, not "tests pass".
+- **What you did not do and why**: skipped scope, guesses you had to make, workarounds. Anything you leave out becomes the dispatcher's bug.
+- **For `BLOCKED` / `QUESTION`**: the specific decision you need and what you already tried.
+- Never passwords, login codes or 2FA codes.
 
-- **First line is the status**: `DONE: …`, `BLOCKED: …`, or `QUESTION: …` — the same line you will pass to `reply.sh`, so the document and the pane agree on the outcome. The dispatcher's next action is entirely different in each case.
-- **Absolute paths** for every file you touched. The dispatcher may be in a different directory or checkout.
-- **Evidence, not assurance.** The command you ran and its actual result beats "tests pass" — the dispatcher may need to relay this to a user who will check.
-- **What you did not do**, and why: skipped scope, a fix you judged out of bounds, a guess you had to make. Silent omissions become the dispatcher's bugs.
-- **For `BLOCKED` / `QUESTION`, state the specific decision needed** and what you already tried. A vague blocker just bounces the round trip back to you.
-
-Thin — `做完了`. Substantive — the block above. Keep it to what the dispatcher needs in order to act; a full narrative of your debugging costs it a re-read and adds nothing it can use.
-
-## Script paths
-
-All `scripts/` paths are relative to **the directory containing this SKILL.md file**. Resolve to an absolute path before running anything, since the plugin may be installed under a cache directory rather than the repo:
+## Send
 
 ```bash
-SKILL_DIR="<absolute path of the directory holding this SKILL.md>"
+bash "<directory of this SKILL.md>/scripts/reply.sh" "<pane_id>" "<doc_path>" "DONE: <one line>"
 ```
 
-## Send it
+The status must open with `DONE:`, `BLOCKED:` or `QUESTION:` and is cut at 160 characters. Always send through the script, never `tmux send-keys`.
 
-```bash
-bash "$SKILL_DIR/scripts/reply.sh" "<pane_id>" "<doc_path>" "DONE: <one line>"
-```
-
-All three arguments are required, and the status must open with `DONE:`, `BLOCKED:` or `QUESTION:` — the script rejects anything else rather than sending a line the dispatcher cannot triage. Normally it is the first line of the `## Report` section you just wrote, trimmed to fit one line; the script collapses newlines and truncates past 160 characters, so don't try to fit the evidence in it.
-
-What lands in the dispatcher's pane, status first:
-
-```
-DONE: verifyToken 的毫秒/秒比较已修好，auth 测试 14 passed
-Report in: /Users/me/proj/docs/tmux-channel/20260426-1930-fix-verify-token.md
-
-[reply from tmux pane %7, re: the task you dispatched. The status line above is the outcome; the evidence behind it is the last "## Report" section of that document.]
-```
-
-Send only through this script — never `tmux send-keys` with report text. It refuses to send if the document's last section isn't your report, rejects a status without one of the three prefixes, resolves the path to an absolute one, uses bracketed paste so the two lines don't submit themselves one at a time, sends Enter as a separate event so the dispatcher's TUI actually receives it, stamps your pane id, and fails loudly if the dispatcher's pane is gone — which means the work happened and the report is safely on disk, but nobody has been told. Say that to your own user, with the document path.
+If it says the dispatcher's pane is gone, the report is safe on disk but nobody has been told: tell your own user, with the document path.
 
 ## One knock per task
 
-Send once, then stop. Don't follow up with an acknowledgement, and if the dispatcher answers your `QUESTION`, treat the answer as instructions to act on — not as something to confirm receipt of.
-
-The reason is structural: every message into a pane starts a new turn for the agent there. Two agents each being polite will trade acknowledgements indefinitely, and both burn real tokens doing it. Knock a second time only when there is new substance — a follow-up finding, a later failure, work that finished after your first report — and when you do, append a new `## Report` section rather than editing the old one.
+Send once, then stop. No acknowledgements, and treat an answer to your `QUESTION` as instructions, not as something to confirm: every message into a pane starts a new turn there. Knock again only with new substance, under a new `## Report` section.

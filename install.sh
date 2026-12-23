@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# 将 agent-tmux 的 7 个 skill 软链接到本机已安装的 agent 全局 skills 目录:
-#   核心/协作 skill (tmux-dispatch, tmux-reply, remote-dispatch, remote-reply, agent-crew):
+# 将 agent-tmux 的 5 个 skill 软链接到本机已安装的 agent 全局 skills 目录:
+#   核心/协作 skill (tmux-dispatch, tmux-reply, agent-crew):
 #     安装到所有已检测到的 agent 目录 (~/.claude/skills, ~/.codex/skills,
 #     ~/.gemini/config/skills, ~/.pi/agent/skills, ~/.agents/skills)
 #   Lead 指挥 skill (lane-lead, ui-test-lead):
 #     默认安装到 ~/.claude/skills 与 ~/.gemini/config/skills; 传 --all 则全部目录都装
 #
 # 选项:
-#   --all        所有已检测到的 agent 目录都安装全部 7 个 skill
+#   --all        所有已检测到的 agent 目录都安装全部 5 个 skill
 #   --dry-run    只打印将要执行的操作, 不修改文件
 #   -h, --help   显示帮助
 #
@@ -16,8 +16,9 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CORE_SKILLS=(tmux-dispatch tmux-reply remote-dispatch remote-reply agent-crew)
+CORE_SKILLS=(tmux-dispatch tmux-reply agent-crew)
 LEAD_SKILLS=(lane-lead ui-test-lead)
+RETIRED_SKILLS=(remote-dispatch remote-reply)   # 已并入 tmux-*; 安装时清掉指向本仓库的旧软链
 
 INSTALL_ALL=false
 DRY_RUN=false
@@ -52,6 +53,11 @@ link_skills() {
   fi
 
   mkdir -p "$target_dir"
+  for s in "${RETIRED_SKILLS[@]}"; do
+    if [[ "$(readlink "$target_dir/$s" 2>/dev/null)" = "$HERE/skills/$s" ]]; then
+      rm "$target_dir/$s"
+    fi
+  done
   for s in "${skills[@]}"; do
     local src="$HERE/skills/$s"
     local dst="$target_dir/$s"

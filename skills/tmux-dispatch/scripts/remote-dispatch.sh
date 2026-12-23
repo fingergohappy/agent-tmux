@@ -178,7 +178,7 @@ fi
 SENDER="${TMUX_PANE:-}"
 DOC_SH="$(sh_quote "$DOC")"
 if [[ -n "$SENDER" ]]; then
-  FOOTER="[dispatched from ${REPLY_HOST} tmux pane ${SENDER}. That document lives on ${REPLY_HOST}, not on this machine -- read it via: ssh ${REPLY_HOST} \"cat ${DOC_SH}\". When you finish, get blocked, or need a decision, append a \"## Report\" section to that remote document and notify ${REPLY_HOST} ${SENDER} using your remote-reply skill, whose status line must start with DONE:, BLOCKED: or QUESTION:.]"
+  FOOTER="[dispatched from ${REPLY_HOST} tmux pane ${SENDER}. That document lives on ${REPLY_HOST}, not on this machine -- read it via: ssh ${REPLY_HOST} \"cat ${DOC_SH}\". When you finish, get blocked, or need a decision, append a \"## Report\" section to that remote document and notify ${REPLY_HOST} ${SENDER} using your tmux-reply skill (its remote-reply.sh; on an older install that is the remote-reply skill), whose status line must start with DONE:, BLOCKED: or QUESTION:.]"
 else
   FOOTER="[dispatched from ${REPLY_HOST} outside tmux. That document lives on ${REPLY_HOST}, not on this machine -- read it via: ssh ${REPLY_HOST} \"cat ${DOC_SH}\"; no reply channel available.]"
 fi
